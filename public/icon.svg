@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="112" fill="#15803D"/>
+  <rect x="28" y="28" width="456" height="456" rx="88" fill="none" stroke="#DCFCE7" stroke-opacity="0.25" stroke-width="6"/>
+  <!-- Subtle golden grain leaf emblem at top -->
+  <path d="M256 76 C272 96, 272 120, 256 138 C240 120, 240 96, 256 76 Z" fill="#FDE047"/>
+  <path d="M236 106 C214 102, 200 116, 212 134 C228 134, 240 124, 248 114 Z" fill="#BBF7D0"/>
+  <path d="M276 106 C298 102, 312 116, 300 134 C284 134, 272 124, 264 114 Z" fill="#BBF7D0"/>
+  <!-- Bold TK Monogram -->
+  <g fill="#FFFFFF">
+    <!-- T -->
+    <rect x="108" y="176" width="140" height="38" rx="10"/>
+    <rect x="159" y="176" width="38" height="196" rx="10"/>
+    <!-- K -->
+    <rect x="272" y="176" width="38" height="196" rx="10"/>
+    <path d="M306 270 L392 176 L416 176 C422 176 425 184 420 189 L342 274 L424 362 C429 367 425 372 418 372 L384 372 L306 286 Z"/>
+  </g>
+  <!-- Bottom Telugu accent line -->
+  <rect x="164" y="408" width="184" height="12" rx="6" fill="#BBF7D0" fill-opacity="0.85"/>
+</svg>

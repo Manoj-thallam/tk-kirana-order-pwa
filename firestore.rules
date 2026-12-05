@@ -1,0 +1,134 @@
+rules_version = '2';
+
+// Firestore Security Rules for Sri Thallam Krishnaiah Kirana & General Store (tk-kirana-store)
+// Paste/publish these rules in Firebase Console -> Firestore Database -> Rules,
+// and consider tightening admin read/write access with Firebase Authentication as your store grows.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidCategory(cat) {
+      return cat in [
+        'rice_grains',
+        'pulses_dals',
+        'oils_ghee',
+        'spices_masalas',
+        'snacks_beverages',
+        'household_care',
+        'pooja_needs'
+      ];
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+          'id', 'teName', 'enName', 'category', 'pricingMode',
+          'basePrice', 'unitLabel', 'image', 'inStock'
+        ])
+        && data.keys().hasOnly([
+          'id', 'teName', 'enName', 'keywords', 'category', 'pricingMode',
+          'basePrice', 'mrp', 'unitLabel', 'weightOptions', 'image', 'inStock',
+          'sortOrder', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.teName is string && data.teName.size() >= 1 && data.teName.size() <= 160
+        && data.enName is string && data.enName.size() >= 1 && data.enName.size() <= 160
+        && (!('keywords' in data) || (data.keywords is string && data.keywords.size() <= 300))
+        && isValidCategory(data.category)
+        && (data.pricingMode == 'weight' || data.pricingMode == 'unit')
+        && data.basePrice is number && data.basePrice > 0 && data.basePrice <= 100000
+        && (!('mrp' in data) || (data.mrp is number && data.mrp > 0 && data.mrp <= 200000))
+        && data.unitLabel is string && data.unitLabel.size() >= 1 && data.unitLabel.size() <= 60
+        && (!('weightOptions' in data) || (data.weightOptions is list && data.weightOptions.size() <= 12))
+        && data.image is string && data.image.size() <= 250000
+        && data.inStock is bool
+        && (!('sortOrder' in data) || data.sortOrder is number);
+    }
+
+    function isValidAdminSettings(data) {
+      return data.keys().hasAll(['adminPin'])
+        && data.keys().hasOnly(['adminPin', 'updatedAt'])
+        && data.adminPin is string
+        && data.adminPin.size() == 4
+        && data.adminPin.matches('^[0-9]{4}$');
+    }
+
+    function isValidStoreConfig(data) {
+      return data.keys().hasAll(['allowedPincodes', 'deliveryFee', 'merchantUpiId', 'merchantName'])
+        && data.keys().hasOnly(['allowedPincodes', 'deliveryFee', 'merchantUpiId', 'merchantName', 'updatedAt'])
+        && data.allowedPincodes is list && data.allowedPincodes.size() <= 50
+        && data.deliveryFee is number && data.deliveryFee >= 0 && data.deliveryFee <= 1000
+        && data.merchantUpiId is string && data.merchantUpiId.size() <= 120
+        && data.merchantName is string && data.merchantName.size() >= 1 && data.merchantName.size() <= 120;
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+          'id', 'createdAtMs', 'customerName', 'customerPhone', 'deliveryMode',
+          'pincode', 'address', 'items', 'customItems', 'subtotal',
+          'deliveryCharge', 'totalSavings', 'grandTotal', 'paymentMode',
+          'paymentStatus', 'orderStatus'
+        ])
+        && data.keys().hasOnly([
+          'id', 'createdAtMs', 'customerName', 'customerPhone', 'deliveryMode',
+          'pincode', 'address', 'items', 'customItems', 'subtotal',
+          'deliveryCharge', 'totalSavings', 'grandTotal', 'paymentMode',
+          'paymentStatus', 'orderStatus', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.createdAtMs is number && data.createdAtMs > 0
+        && data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 120
+        && data.customerPhone is string && data.customerPhone.size() >= 10 && data.customerPhone.size() <= 24
+        && (data.deliveryMode == 'home_delivery' || data.deliveryMode == 'store_pickup')
+        && data.pincode is string && data.pincode.size() <= 10
+        && data.address is string && data.address.size() <= 500
+        && data.items is list && data.items.size() <= 100
+        && data.customItems is list && data.customItems.size() <= 50
+        && data.subtotal is number && data.subtotal >= 0 && data.subtotal <= 500000
+        && data.deliveryCharge is number && data.deliveryCharge >= 0 && data.deliveryCharge <= 5000
+        && data.totalSavings is number && data.totalSavings >= 0 && data.totalSavings <= 500000
+        && data.grandTotal is number && data.grandTotal >= 0 && data.grandTotal <= 505000
+        && data.paymentMode in ['upi_online', 'upi_on_delivery', 'cod']
+        && data.paymentStatus in ['Pending Verification', 'Paid']
+        && data.orderStatus in ['New', 'Packed', 'Delivered', 'Cancelled'];
+    }
+
+    // Storefront Grocery Catalog
+    match /products/{productId} {
+      allow list: if true;
+      allow get: if isValidId(productId);
+      allow create: if isValidId(productId)
+        && request.resource.data.id == productId
+        && isValidProduct(request.resource.data);
+      allow update: if isValidId(productId)
+        && request.resource.data.id == productId
+        && isValidProduct(request.resource.data);
+      allow delete: if isValidId(productId);
+    }
+
+    // Synchronized Store Admin PIN ('storeSettings/admin') & Store Config ('storeSettings/config')
+    match /storeSettings/{settingId} {
+      allow get: if settingId == 'admin' || settingId == 'config';
+      allow create, update: if (settingId == 'admin' && isValidAdminSettings(request.resource.data))
+        || (settingId == 'config' && isValidStoreConfig(request.resource.data));
+    }
+
+    // Customer Orders ('orders/{orderId}')
+    match /orders/{orderId} {
+      allow list: if true;
+      allow get: if isValidId(orderId);
+      allow create: if isValidId(orderId)
+        && request.resource.data.id == orderId
+        && isValidOrder(request.resource.data);
+      allow update: if isValidId(orderId)
+        && request.resource.data.id == orderId
+        && isValidOrder(request.resource.data);
+    }
+  }
+}

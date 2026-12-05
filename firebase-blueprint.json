@@ -1,0 +1,261 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "An Indian grocery catalog product displayed in Sri Thallam Krishnaiah Kirana & General Store.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique product document ID."
+        },
+        "teName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Product name in Telugu."
+        },
+        "enName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Product name in English."
+        },
+        "keywords": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional Telugu/English search aliases."
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "rice_grains",
+            "pulses_dals",
+            "oils_ghee",
+            "spices_masalas",
+            "snacks_beverages",
+            "household_care",
+            "pooja_needs"
+          ],
+          "description": "Storefront category identifier."
+        },
+        "pricingMode": {
+          "type": "string",
+          "enum": ["weight", "unit"],
+          "description": "Whether pricing scales by loose weight options or packaged unit."
+        },
+        "basePrice": {
+          "type": "number",
+          "description": "Primary selling price in Indian Rupees (INR)."
+        },
+        "mrp": {
+          "type": "number",
+          "description": "Optional primary MRP in Indian Rupees (INR)."
+        },
+        "unitLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Base unit or pack label (e.g., 1 Kg, 1 Litre Pouch)."
+        },
+        "weightOptions": {
+          "type": "array",
+          "description": "Selectable pack sizes/weights with per-pack sellingPrice, optional mrp, inStock boolean, and multiplier (max 12)."
+        },
+        "image": {
+          "type": "string",
+          "maxLength": 250000,
+          "description": "Product image path, URL, or compressed square Base64 data URL."
+        },
+        "inStock": {
+          "type": "boolean",
+          "description": "Whether the product is currently available for ordering."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Display ordering index in the catalog."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last modification."
+        }
+      },
+      "required": [
+        "id",
+        "teName",
+        "enName",
+        "category",
+        "pricingMode",
+        "basePrice",
+        "unitLabel",
+        "image",
+        "inStock"
+      ]
+    },
+    "StoreAdminSettings": {
+      "title": "StoreAdminSettings",
+      "description": "Synchronized store admin security settings including the 4-digit Admin PIN.",
+      "type": "object",
+      "properties": {
+        "adminPin": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 4,
+          "pattern": "^[0-9]{4}$",
+          "description": "4-digit numeric Store Admin PIN."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last PIN update."
+        }
+      },
+      "required": ["adminPin"]
+    },
+    "StoreConfig": {
+      "title": "StoreConfig",
+      "description": "Live store delivery pincodes, home delivery fee, and Business UPI merchant details.",
+      "type": "object",
+      "properties": {
+        "allowedPincodes": {
+          "type": "array",
+          "description": "List of 6-digit Indian pincodes eligible for Home Delivery (max 50)."
+        },
+        "deliveryFee": {
+          "type": "number",
+          "description": "Home Delivery fee in INR (default 30)."
+        },
+        "merchantUpiId": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Merchant Business UPI VPA (e.g., BHARATPE.90061640212@fbpe)."
+        },
+        "merchantName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Merchant display name shown inside UPI payment apps."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last store settings update."
+        }
+      },
+      "required": ["allowedPincodes", "deliveryFee", "merchantUpiId", "merchantName"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer grocery order placed through the storefront PWA and managed in the Store Admin Orders dashboard.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Human-readable Order ID (e.g. TK-261202-4821)."
+        },
+        "createdAtMs": {
+          "type": "number",
+          "description": "Client epoch timestamp in milliseconds for immediate sorting."
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "customerPhone": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 24
+        },
+        "deliveryMode": {
+          "type": "string",
+          "enum": ["home_delivery", "store_pickup"]
+        },
+        "pincode": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "items": {
+          "type": "array",
+          "description": "Itemized catalog products with pack size, quantity, and price (max 100)."
+        },
+        "customItems": {
+          "type": "array",
+          "description": "Optional unlisted custom items typed by the customer (max 50)."
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "deliveryCharge": {
+          "type": "number"
+        },
+        "totalSavings": {
+          "type": "number"
+        },
+        "grandTotal": {
+          "type": "number"
+        },
+        "paymentMode": {
+          "type": "string",
+          "enum": ["upi_online", "upi_on_delivery", "cod"]
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["Pending Verification", "Paid"]
+        },
+        "orderStatus": {
+          "type": "string",
+          "enum": ["New", "Packed", "Delivered", "Cancelled"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "createdAtMs",
+        "customerName",
+        "customerPhone",
+        "deliveryMode",
+        "pincode",
+        "address",
+        "items",
+        "customItems",
+        "subtotal",
+        "deliveryCharge",
+        "totalSavings",
+        "grandTotal",
+        "paymentMode",
+        "paymentStatus",
+        "orderStatus"
+      ]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Live grocery catalog synced across all customer and store owner devices."
+    },
+    "/storeSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreConfig" },
+      "description": "Synchronized store configuration ('admin' stores 4-digit Admin PIN; 'config' stores delivery pincodes, delivery fee, and Business UPI ID)."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Live customer grocery orders managed by the store owner in the Admin Orders dashboard."
+    }
+  }
+}

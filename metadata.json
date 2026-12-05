@@ -1,0 +1,8 @@
+{
+  "name": "Sri Tellam Krishnaiah Kirana & General Store",
+  "description": "Mobile-first bilingual Telugu & English grocery ordering PWA for శ్రీ తెల్లం కృష్ణయ్య కిరాణం అండ్ జనరల్ స్టోర్ with WhatsApp ordering and Store Admin.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
